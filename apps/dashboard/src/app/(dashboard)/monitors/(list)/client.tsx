@@ -1,6 +1,14 @@
 "use client";
 
 import {
+  EmptyStateAction,
+  EmptyStateActions,
+  EmptyStateContainer,
+  EmptyStateDescription,
+  EmptyStateIcon,
+  EmptyStateTitle,
+} from "@/components/content/empty-state";
+import {
   Section,
   SectionDescription,
   SectionGroup,
@@ -24,7 +32,8 @@ import { getMonitorListMetrics } from "@/data/metrics.client";
 import { useTRPC } from "@/lib/trpc/client";
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
-import { ArrowDown, CheckCircle, ListFilter } from "lucide-react";
+import { Activity, ArrowDown, CheckCircle, ListFilter, Plus } from "lucide-react";
+import Link from "next/link";
 import { useQueryStates } from "nuqs";
 import { useEffect, useState } from "react";
 import { searchParamsParsers } from "./search-params";
@@ -91,10 +100,42 @@ export function Client() {
 
   if (!monitors) return null;
 
+  const hasMonitors = monitors.length > 0;
   const metrics = getMonitorListMetrics(monitors, [
     ...(globalHttpMetrics?.data ?? []),
     ...(globalTcpMetrics?.data ?? []),
   ]);
+
+  if (!hasMonitors) {
+    return (
+      <SectionGroup>
+        <Section>
+          <SectionHeader>
+            <SectionTitle>Monitors</SectionTitle>
+            <SectionDescription>
+              Create and manage your monitors.
+            </SectionDescription>
+          </SectionHeader>
+          <EmptyStateContainer>
+            <EmptyStateIcon icon={Activity} />
+            <EmptyStateTitle>No monitors yet</EmptyStateTitle>
+            <EmptyStateDescription>
+              Start monitoring your websites and APIs to track uptime,
+              response time, and receive alerts when downtime occurs.
+            </EmptyStateDescription>
+            <EmptyStateActions>
+              <EmptyStateAction asChild>
+                <Link href="/monitors/create">
+                  <Plus className="size-4" />
+                  Create Monitor
+                </Link>
+              </EmptyStateAction>
+            </EmptyStateActions>
+          </EmptyStateContainer>
+        </Section>
+      </SectionGroup>
+    );
+  }
 
   return (
     <SectionGroup>
